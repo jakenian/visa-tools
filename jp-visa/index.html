@@ -1,0 +1,2473 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>日本签证自测工具</title>
+    
+    
+    
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f5f1e8;
+        --surface: #fffdf7;
+        --surface-2: #ede7d8;
+        --ink: #211d16;
+        --ink-2: #6f695c;
+        --line: #ddd3bf;
+        --accent: #b73a24;
+        --accent-soft: #f7e3dc;
+        --indigo: #33526e;
+        --good: #2e7a4b;
+        --good-soft: #e0efe3;
+        --warn: #a06a12;
+        --warn-soft: #f6ecd4;
+        --bad: #b73a24;
+        --bad-soft: #f7e0d9;
+        --shadow: 0 1px 2px rgba(33, 29, 22, .06), 0 8px 24px rgba(33, 29, 22, .06);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121418;
+          --surface: #1d2026;
+          --surface-2: #262a31;
+          --ink: #ede8dc;
+          --ink-2: #a49d8f;
+          --line: #353a44;
+          --accent: #e0684c;
+          --accent-soft: #3a2723;
+          --indigo: #8fb0cc;
+          --good: #63bd8a;
+          --good-soft: #22362a;
+          --warn: #ddab52;
+          --warn-soft: #3a311f;
+          --bad: #e0684c;
+          --bad-soft: #3d2622;
+          --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Noto Sans SC", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+        font-size: 16px;
+        line-height: 1.65;
+      }
+      .wrap { max-width: 600px; margin: 0 auto; padding: 20px 18px 48px; }
+      h1, h2, .serif { font-family: "Noto Serif SC", "Songti SC", serif; }
+      button { font: inherit; color: inherit; }
+      button, [role="button"] { min-height: 44px; }
+
+      /* ---------- 通用 ---------- */
+      .screen { display: none; }
+      .screen.active { display: block; }
+      .kicker {
+        font-size: 12px; letter-spacing: .22em; color: var(--accent);
+        font-weight: 700; margin: 0 0 8px;
+      }
+      .card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 10px; box-shadow: var(--shadow);
+      }
+      .btn-primary {
+        display: block; width: 100%; padding: 13px 18px; border: 0; border-radius: 8px;
+        background: var(--accent); color: #fff; font-weight: 700; font-size: 16px;
+        cursor: pointer; text-align: center;
+      }
+      .btn-primary:active { opacity: .85; }
+      .btn-ghost {
+        display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
+        border: 1px solid var(--line); border-radius: 8px; background: var(--surface);
+        cursor: pointer; font-size: 14px; color: var(--ink-2); min-height: 40px;
+      }
+      .btn-ghost:active { background: var(--surface-2); }
+
+      /* ---------- 选类型 ---------- */
+      .hero h1 { font-size: 30px; line-height: 1.3; margin: 0 0 10px; font-weight: 900; }
+      .hero p.lede { color: var(--ink-2); margin: 0 0 6px; font-size: 15px; }
+      .hero .local-note { font-size: 13px; color: var(--ink-2); margin: 0 0 22px; }
+      .hero .local-note b { color: var(--ink); }
+      .type-list { display: grid; gap: 10px; margin: 14px 0 26px; }
+      .type-btn {
+        display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
+        padding: 15px 16px; border: 1px solid var(--line); border-radius: 10px;
+        background: var(--surface); cursor: pointer; box-shadow: var(--shadow);
+      }
+      .type-btn:active { border-color: var(--accent); background: var(--accent-soft); }
+      .type-btn .t-name { font-family: "Noto Serif SC", serif; font-weight: 900; font-size: 18px; white-space: nowrap; }
+      .type-btn .t-desc { font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+      .type-btn .t-arrow { margin-left: auto; color: var(--accent); font-size: 18px; flex: none; }
+      .how { padding: 16px 18px; }
+      .how h2 { font-size: 16px; margin: 0 0 8px; }
+      .how ul { margin: 0; padding-left: 20px; color: var(--ink-2); font-size: 14px; }
+      .how li { margin: 3px 0; }
+      .how li b { color: var(--ink); }
+
+      /* ---------- 答题 ---------- */
+      .quiz-top { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+      .quiz-top .count { margin-left: auto; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+      .progress { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; margin: 10px 0 26px; }
+      .progress i { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width .3s ease; }
+      .q-num { font-size: 13px; letter-spacing: .18em; color: var(--accent); font-weight: 700; margin: 0 0 6px; }
+      .q-title { font-size: 22px; font-weight: 900; line-height: 1.4; margin: 0 0 20px; }
+      .opt-list { display: grid; gap: 10px; }
+      .opt-btn {
+        width: 100%; text-align: left; padding: 14px 16px; min-height: 52px;
+        border: 1px solid var(--line); border-radius: 10px; background: var(--surface);
+        font-size: 16px; cursor: pointer; box-shadow: var(--shadow);
+        display: flex; align-items: center; gap: 10px;
+      }
+      .opt-btn .dot {
+        flex: none; width: 18px; height: 18px; border-radius: 50%;
+        border: 2px solid var(--line); position: relative;
+      }
+      .opt-btn.picked { border-color: var(--accent); background: var(--accent-soft); }
+      .opt-btn.picked .dot { border-color: var(--accent); }
+      .opt-btn.picked .dot::after {
+        content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--accent);
+      }
+      .quiz-hint { margin-top: 18px; font-size: 13px; color: var(--ink-2); }
+
+      /* ---------- 报告 ---------- */
+      .gauge-card { padding: 22px 18px 18px; text-align: center; margin-bottom: 14px; }
+      .gauge-wrap { position: relative; width: 240px; max-width: 78vw; margin: 0 auto; }
+      .gauge-wrap svg { display: block; width: 100%; height: auto; }
+      .gauge-score {
+        position: absolute; left: 0; right: 0; bottom: 2px; text-align: center;
+      }
+      .gauge-score .num { font-family: "Noto Serif SC", serif; font-size: 58px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+      .gauge-score .unit { font-size: 14px; color: var(--ink-2); }
+      .tier-chip {
+        display: inline-block; margin-top: 12px; padding: 6px 16px; border-radius: 999px;
+        font-weight: 700; font-size: 16px;
+      }
+      .tier-good { background: var(--good-soft); color: var(--good); }
+      .tier-warn { background: var(--warn-soft); color: var(--warn); }
+      .tier-bad { background: var(--bad-soft); color: var(--bad); }
+      .gauge-sub { margin: 10px 0 0; font-size: 13px; color: var(--ink-2); }
+
+      .verdict { padding: 18px; margin-bottom: 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); }
+      .verdict h2 { font-size: 15px; margin: 0 0 8px; letter-spacing: .06em; color: var(--ink-2); font-family: "Noto Sans SC", sans-serif; font-weight: 700; }
+      .verdict .v-title { font-family: "Noto Serif SC", serif; font-size: 21px; font-weight: 900; line-height: 1.4; margin: 0 0 8px; }
+      .verdict .v-body { margin: 0; font-size: 15px; color: var(--ink); }
+      .verdict.ok { border-top: 4px solid var(--good); }
+      .verdict.mid { border-top: 4px solid var(--warn); }
+      .verdict.no { border-top: 4px solid var(--bad); }
+      .alert-red {
+        background: var(--bad-soft); color: var(--bad); border-radius: 8px;
+        padding: 12px 14px; font-size: 14px; font-weight: 500; margin-bottom: 14px; line-height: 1.6;
+      }
+      .alert-red b { font-weight: 700; }
+
+      .section { padding: 18px; margin-bottom: 14px; }
+      .section h2 { font-size: 17px; font-weight: 900; margin: 0 0 14px; }
+      .dim-row { margin-bottom: 14px; }
+      .dim-row:last-child { margin-bottom: 2px; }
+      .dim-head { display: flex; align-items: baseline; font-size: 14px; margin-bottom: 6px; }
+      .dim-head .d-name { font-weight: 700; }
+      .dim-head .d-w { color: var(--ink-2); font-size: 12px; margin-left: 8px; }
+      .dim-head .d-score { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+      .dim-bar { height: 9px; border-radius: 5px; background: var(--surface-2); overflow: hidden; }
+      .dim-bar i { display: block; height: 100%; border-radius: 5px; background: var(--indigo); width: 0; transition: width .8s ease; }
+      .dim-bar i.low { background: var(--bad); }
+      .dim-bar i.mid { background: var(--warn); }
+      .dim-bar i.high { background: var(--good); }
+
+      .plain-list { list-style: none; margin: 0; padding: 0; }
+      .plain-list li { display: flex; gap: 10px; padding: 8px 0; font-size: 15px; border-bottom: 1px dashed var(--line); }
+      .plain-list li:last-child { border-bottom: 0; padding-bottom: 2px; }
+      .plain-list li:first-child { padding-top: 2px; }
+      .plain-list .ic { flex: none; margin-top: 3px; }
+      .weak-list { list-style: none; margin: 0; padding: 0; counter-reset: wk; }
+      .weak-list li { padding: 10px 0; border-bottom: 1px dashed var(--line); }
+      .weak-list li:last-child { border-bottom: 0; padding-bottom: 2px; }
+      .weak-list li:first-child { padding-top: 2px; }
+      .weak-list .w-tag { font-size: 12px; font-weight: 700; color: var(--bad); letter-spacing: .08em; }
+      .weak-list .w-fix { font-size: 15px; margin: 2px 0 0; }
+      .empty-note { font-size: 15px; color: var(--ink-2); margin: 0; }
+
+      .remind-list { margin: 0; padding-left: 20px; font-size: 15px; }
+      .remind-list li { margin: 6px 0; }
+      .disclaimer { font-size: 12.5px; color: var(--ink-2); line-height: 1.7; margin: 18px 2px 20px; }
+      .restart-row { margin-top: 6px; }
+      @media (prefers-reduced-motion: reduce) {
+        .progress i, .dim-bar i { transition: none; }
+      }
+    </style>
+    <style data-hatch-cvm-bundle></style>
+</head>
+  <body>
+    <main class="wrap">
+
+      <!-- ===== 第一步：选签证类型 ===== -->
+      <section class="screen active" id="screen-type">
+        <div class="hero">
+          <p class="kicker">日本旅游签证 · 过签自测</p>
+          <h1>送签之前，先测个底</h1>
+          <p class="lede">日本旅游签不面签，拼的全是材料：财力证明、工作社保、出境记录、国内约束。13 道题，按送签社常见的审核口径打分，测完告诉你能冲哪一档、短板在哪、怎么补。</p>
+          <p class="local-note">全程在本机计算，<b>答案不上传、不保存</b>，关掉页面即清空。</p>
+        </div>
+
+        <h2 class="serif" style="font-size:17px;margin:0 0 4px;">先选你想申请的类型</h2>
+        <div class="type-list" id="type-list">
+          <button class="type-btn" data-type="single">
+            <span class="t-name">单次</span>
+            <span class="t-desc">常见口径：年收入 10 万左右，或等额存款证明，二选一达标</span>
+            <span class="t-arrow">→</span>
+          </button>
+          <button class="type-btn" data-type="three">
+            <span class="t-name">三年多次</span>
+            <span class="t-desc">常见口径：年收入 20 万左右，且能提供个税完税证明</span>
+            <span class="t-arrow">→</span>
+          </button>
+          <button class="type-btn" data-type="five">
+            <span class="t-name">五年多次</span>
+            <span class="t-desc">常见口径：年收入 50 万左右，且完税证明纳税额较高</span>
+            <span class="t-arrow">→</span>
+          </button>
+          <button class="type-btn" data-type="undecided">
+            <span class="t-name">还没想好</span>
+            <span class="t-desc">先测，报告会按你的分数推荐适合的档位</span>
+            <span class="t-arrow">→</span>
+          </button>
+        </div>
+
+        <div class="card how">
+          <h2>审核主要看四件事</h2>
+          <ul>
+            <li><b>财力证明</b>——收入、完税证明、流水、存款，最忌临时大额存入</li>
+            <li><b>工作与社保</b>——在职越久、社保越连续，稳定性越可信</li>
+            <li><b>出境信用</b>——去过哪里、有没有拒签或逾期记录</li>
+            <li><b>约束与材料</b>——领区对不对、家庭资产、行程是否真实一致</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ===== 第二步：答题 ===== -->
+      <section class="screen" id="screen-quiz">
+        <div class="quiz-top">
+          <button class="btn-ghost" id="btn-back">← 上一步</button>
+          <span class="count" id="quiz-count">1 / 13</span>
+        </div>
+        <div class="progress"><i id="progress-bar" style="width:0%"></i></div>
+        <p class="q-num" id="q-num">第 1 题</p>
+        <h2 class="q-title" id="q-title"></h2>
+        <div class="opt-list" id="opt-list"></div>
+        <p class="quiz-hint">按你现在的真实情况选，测出来才有参考价值。</p>
+      </section>
+
+      <!-- ===== 第三步：报告 ===== -->
+      <section class="screen" id="screen-report">
+        <div class="card gauge-card">
+          <div class="gauge-wrap">
+            <svg viewBox="0 0 200 112" aria-hidden="true">
+              <path d="M 14 102 A 86 86 0 0 1 186 102" fill="none" stroke="var(--surface-2)" stroke-width="13" stroke-linecap="round"/>
+              <path id="gauge-arc" d="M 14 102 A 86 86 0 0 1 186 102" fill="none" stroke="var(--good)" stroke-width="13" stroke-linecap="round" stroke-dasharray="270.2" stroke-dashoffset="270.2"/>
+            </svg>
+            <div class="gauge-score">
+              <span class="num" id="score-num">0</span><span class="unit"> 分</span>
+            </div>
+          </div>
+          <div><span class="tier-chip tier-good" id="tier-chip">把握很大</span></div>
+          <p class="gauge-sub" id="gauge-sub"></p>
+        </div>
+
+        <div class="verdict" id="verdict-card">
+          <div class="alert-red" id="alert-red" style="display:none"></div>
+          <h2 id="verdict-label">专项判定</h2>
+          <p class="v-title" id="verdict-title"></p>
+          <p class="v-body" id="verdict-body"></p>
+        </div>
+
+        <div class="card section">
+          <h2>四个维度</h2>
+          <div id="dim-list"></div>
+        </div>
+
+        <div class="card section">
+          <h2>你的优势</h2>
+          <ul class="plain-list" id="strength-list"></ul>
+          <p class="empty-note" id="strength-empty" style="display:none">暂时没有特别突出的优势项，先把下面的短板补起来，分数会涨得很快。</p>
+        </div>
+
+        <div class="card section">
+          <h2>短板补强清单</h2>
+          <ul class="weak-list" id="weak-list"></ul>
+          <p class="empty-note" id="weak-empty" style="display:none">没有明显短板，按送签社的材料清单备齐就可以送了。</p>
+        </div>
+
+        <div class="card section">
+          <h2>送签提醒</h2>
+          <ul class="remind-list">
+            <li>日本旅游签必须通过<b>指定旅行社送签</b>，不能个人直送使领馆，先找一家你所在领区的正规送签社。</li>
+            <li>材料要<b>真实且一致</b>：银行流水、在职证明、行程三者要对得上，数字互相矛盾是最常见的退件原因。</li>
+            <li>存款证明<b>不是越大越好</b>：来源说不清的大额存款反而扣分，金额和收入水平匹配才可信。</li>
+          </ul>
+        </div>
+
+        <p class="disclaimer">免责声明：本工具为自测攻略，依据中国申请人经指定旅行社送签的常见审核口径整理。各领区、各送签社标准有差异，本结果仅供参考，不构成出签承诺；本工具不提供签证代办服务。所有作答仅在本机计算，不上传、不保存。</p>
+
+        <div class="restart-row">
+          <button class="btn-primary" id="btn-restart">重新测试</button>
+        </div>
+      </section>
+
+    </main>
+
+    
+  <script data-hatch-cvm-bundle>(() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  function __accessProp(key) {
+    return this[key];
+  }
+  var __toCommonJS = (from) => {
+    var entry = (__moduleCache ??= new WeakMap).get(from), desc;
+    if (entry)
+      return entry;
+    entry = __defProp({}, "__esModule", { value: true });
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (var key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(entry, key))
+          __defProp(entry, key, {
+            get: __accessProp.bind(from, key),
+            enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable
+          });
+    }
+    __moduleCache.set(from, entry);
+    return entry;
+  };
+  var __moduleCache;
+
+  // src/prelude.ts
+  var exports_prelude = {};
+
+  // src/tunnel-url.ts
+  var B64_CHUNK = 32768;
+  function computeSelfBaseDir(selfHref) {
+    if (!selfHref)
+      return "";
+    let h = selfHref;
+    const hash = h.indexOf("#");
+    if (hash >= 0)
+      h = h.slice(0, hash);
+    const q = h.indexOf("?");
+    if (q >= 0)
+      h = h.slice(0, q);
+    const slash = h.lastIndexOf("/");
+    return slash >= 0 ? h.slice(0, slash + 1) : "";
+  }
+  function isSelfOriginUrl(u, selfBaseDir, selfHref, objectUrls) {
+    if (!selfBaseDir || !u.startsWith(selfBaseDir))
+      return false;
+    if (u === selfHref)
+      return false;
+    return !objectUrls.has(u);
+  }
+  function isExternalUrl(u, selfBaseDir, selfHref, objectUrls) {
+    if (!u)
+      return false;
+    if (u.startsWith("#"))
+      return true;
+    if (isSelfOriginUrl(u, selfBaseDir, selfHref, objectUrls))
+      return false;
+    if (u.startsWith("data:") || u.startsWith("blob:"))
+      return true;
+    if (u.startsWith("about:") || u.startsWith("javascript:"))
+      return true;
+    if (u.startsWith("//"))
+      return true;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(u)) {
+      return true;
+    }
+    return false;
+  }
+  function ownObjectUrl(scriptUrl, objectUrls) {
+    const href = typeof scriptUrl === "string" ? scriptUrl : scriptUrl instanceof URL ? scriptUrl.href : null;
+    return href !== null && href.startsWith("blob:") && objectUrls.has(href) ? href : null;
+  }
+  var WORKER_TUNNEL_SHIM = [
+    "self.__tunnel=self.__tunnel||{",
+    "fetch:function(){return self.fetch.apply(self,arguments)},",
+    "XHR:self.XMLHttpRequest,WebSocket:self.WebSocket,EventSource:self.EventSource,",
+    "Worker:self.Worker,import:function(s){return import(s)},",
+    "Image:function(w,h){return new Image(w,h)},",
+    "sendBeacon:function(){return false},",
+    "getStyle:function(x){if(x==null)return x;try{return x.style}catch(e){return undefined}},",
+    "setStyle:function(x,n,v){x.style[n]=v},",
+    "setUrlProp:function(x,n,v){x[n]=v;return v},",
+    "setAttr:function(x){return x.setAttribute.apply(x,[].slice.call(arguments,1))},",
+    "setAttrNS:function(x){return x.setAttributeNS.apply(x,[].slice.call(arguments,1))},",
+    "setInnerHTML:function(x,v,w){x[w||'innerHTML']=v},",
+    "setStyleText:function(x,v){x.textContent=v},",
+    "insertAdjacentHTML:function(x,p,v){return x.insertAdjacentHTML(p,v)},",
+    `_importMeta:{url:self.location.href}};
+`
+  ].join("");
+  function isWorkerScriptBlob(obj) {
+    return obj instanceof Blob && (obj.type === "" || /javascript|ecmascript/i.test(obj.type));
+  }
+  function workerScriptBlob(script) {
+    return new Blob([WORKER_TUNNEL_SHIM, script], { type: "text/javascript" });
+  }
+  function normalizeToRelPath(u, selfBaseDir) {
+    let s = u;
+    if (selfBaseDir && s.startsWith(selfBaseDir)) {
+      s = s.slice(selfBaseDir.length);
+    }
+    s = s.replace(/^\.\//, "");
+    s = s.replace(/^\/+/, "");
+    return s;
+  }
+  function blobRequestPath(cacheKey) {
+    if (!cacheKey.startsWith("blobs/"))
+      return cacheKey;
+    const query = cacheKey.indexOf("?");
+    return query < 0 ? cacheKey : cacheKey.slice(0, query);
+  }
+  function blobInner(base, NativeURL) {
+    if (base == null)
+      return null;
+    const s = typeof base === "string" ? base : base instanceof NativeURL ? base.href : String(base);
+    return s.startsWith("blob:") ? s.slice("blob:".length) : null;
+  }
+  var OPAQUE_BLOB_ORIGIN = "https://hatch-cvm-opaque.invalid";
+  function isAbsoluteUrlString(s, NativeURL) {
+    try {
+      new NativeURL(s);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  function resolveAgainstBlobBase(u, base, NativeURL) {
+    const inner = blobInner(base, NativeURL);
+    if (inner === null)
+      return null;
+    if (isAbsoluteUrlString(inner, NativeURL)) {
+      return new NativeURL("blob:" + new NativeURL(u, inner).href);
+    }
+    const slash = inner.indexOf("/");
+    const token = slash >= 0 ? inner.slice(0, slash) : inner;
+    const path = slash >= 0 ? inner.slice(slash) : "/";
+    const resolved = new NativeURL(u, OPAQUE_BLOB_ORIGIN + path);
+    return new NativeURL("blob:" + token + resolved.pathname + resolved.search + resolved.hash);
+  }
+  function resolveTunnelUrl(url, base, selfHref, NativeURL) {
+    const u = url == null ? "" : typeof url === "string" ? url : url instanceof NativeURL ? url.href : String(url);
+    const uAbsolute = /^[a-z][a-z0-9+.-]*:/i.test(u) || u.startsWith("//");
+    if (base !== undefined && base !== null && !uAbsolute) {
+      const viaBlob = resolveAgainstBlobBase(u, base, NativeURL);
+      if (viaBlob !== null)
+        return viaBlob;
+      return new NativeURL(u, base);
+    }
+    if (!uAbsolute && selfHref) {
+      const viaBlob = resolveAgainstBlobBase(u, selfHref, NativeURL);
+      if (viaBlob !== null)
+        return viaBlob;
+    }
+    return base === undefined ? new NativeURL(u) : new NativeURL(u, base);
+  }
+  function bytesToBase64(bytes) {
+    const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    let s = "";
+    for (let i = 0;i < u8.length; i += B64_CHUNK) {
+      s += String.fromCharCode.apply(null, Array.from(u8.subarray(i, i + B64_CHUNK)));
+    }
+    return btoa(s);
+  }
+  function base64ToBytes(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0;i < bin.length; i++)
+      out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function importMetaUrl(selfHref, selfBaseDir) {
+    return selfBaseDir ? `${selfBaseDir}assets/cvm-bundle.js` : selfHref;
+  }
+
+  // src/download-links.ts
+  function installDownloadLinks(fetchAsset, isExternalUrl, revokeDelayMs) {
+    document.addEventListener("click", (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+        return;
+      const anchor = event.composedPath().find((node) => node instanceof HTMLAnchorElement);
+      if (!anchor?.hasAttribute("download"))
+        return;
+      const href = anchor.getAttribute("href");
+      if (!href || isExternalUrl(href))
+        return;
+      event.preventDefault();
+      const filename = anchor.download || resourceFilename(href);
+      (async () => {
+        const response = await fetchAsset(href);
+        if (!response.ok) {
+          throw new Error(`Artifact download failed: HTTP ${response.status}`);
+        }
+        const url = URL.createObjectURL(await response.blob());
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        link.hidden = true;
+        document.body.appendChild(link);
+        try {
+          link.click();
+        } finally {
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), revokeDelayMs);
+        }
+      })().catch((error) => reportError(error));
+    });
+  }
+  function resourceFilename(href) {
+    const path = new URL(href, document.baseURI).pathname;
+    const name = path.slice(path.lastIndexOf("/") + 1);
+    try {
+      return decodeURIComponent(name);
+    } catch {
+      return name;
+    }
+  }
+
+  // src/fragment-links.ts
+  function installFragmentLinks() {
+    if (!location.href.startsWith("blob:null/"))
+      return;
+    const NativeURL = URL;
+    const pushState = history.pushState.bind(history);
+    const replaceState = history.replaceState.bind(history);
+    window.addEventListener("click", (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+        return;
+      const anchor = event.composedPath().find((node) => node instanceof HTMLAnchorElement);
+      if (!anchor || anchor.hasAttribute("download"))
+        return;
+      const targetName = anchor.getAttribute("target") ?? document.querySelector("base[target]")?.getAttribute("target") ?? "";
+      if (targetName !== "" && targetName.toLowerCase() !== "_self")
+        return;
+      const href = anchor.getAttribute("href");
+      if (!href?.startsWith("#"))
+        return;
+      const oldURL = location.href;
+      const nextURL = new NativeURL(href, oldURL);
+      event.preventDefault();
+      const changed = nextURL.href !== oldURL;
+      if (changed) {
+        pushState(null, "", nextURL.href);
+      } else {
+        replaceState(null, "", nextURL.href);
+      }
+      window.dispatchEvent(new PopStateEvent("popstate", { state: null }));
+      const target = fragmentTarget(nextURL.hash);
+      if (target) {
+        target.scrollIntoView();
+        if (target !== document.documentElement && (target instanceof HTMLElement || target instanceof SVGElement)) {
+          const hadTabIndex = target.hasAttribute("tabindex");
+          if (!hadTabIndex)
+            target.setAttribute("tabindex", "-1");
+          target.focus({ preventScroll: true });
+          if (!hadTabIndex)
+            target.removeAttribute("tabindex");
+        }
+      }
+      if (changed) {
+        queueMicrotask(() => window.dispatchEvent(new HashChangeEvent("hashchange", {
+          oldURL,
+          newURL: nextURL.href
+        })));
+      }
+    });
+  }
+  function fragmentTarget(hash) {
+    const bytes = hash.slice(1).replace(/%([0-9a-f]{2})/gi, (_match, hex) => String.fromCharCode(parseInt(hex, 16)));
+    const fragment = new TextDecoder().decode(Uint8Array.from(bytes, (byte) => byte.charCodeAt(0)));
+    if (fragment === "")
+      return document.documentElement;
+    const idTarget = document.getElementById(fragment);
+    if (idTarget)
+      return idTarget;
+    const namedTarget = Array.from(document.getElementsByName(fragment)).find((node) => node instanceof HTMLAnchorElement);
+    return namedTarget ?? (fragment.toLowerCase() === "top" ? document.documentElement : null);
+  }
+
+  // src/prelude.ts
+  (function installTunnel() {
+    installFragmentLinks();
+    let port = null;
+    let portReadyResolve = null;
+    const portReady = new Promise((res) => {
+      portReadyResolve = res;
+    });
+    const pending = new Map;
+    const openWs = new Map;
+    function newId() {
+      return Math.random().toString(36).slice(2) + "-" + Date.now().toString(36);
+    }
+    function bytesToB64(bytes) {
+      return bytesToBase64(bytes);
+    }
+    function b64ToBytes(b64) {
+      return base64ToBytes(b64);
+    }
+    async function httpReq(method, path, body, headers) {
+      const p = port ?? await portReady;
+      const id = newId();
+      const headerArr = [];
+      if (headers) {
+        const h = new Headers(headers);
+        h.forEach((v, k) => headerArr.push([k, v]));
+      }
+      let bodyB64 = "";
+      if (body != null && body !== "") {
+        let bytes;
+        if (typeof body === "string") {
+          bytes = new TextEncoder().encode(body);
+        } else if (body instanceof ArrayBuffer) {
+          bytes = new Uint8Array(body);
+        } else if (body instanceof Uint8Array) {
+          bytes = body;
+        } else if (body instanceof Blob) {
+          bytes = new Uint8Array(await body.arrayBuffer());
+        } else if (body instanceof FormData) {
+          const boundary = "----HatchBoundary" + Math.random().toString(36).slice(2);
+          let s = "";
+          for (const [k, v] of body.entries()) {
+            s += `--${boundary}\r
+Content-Disposition: form-data; name="${k}"`;
+            if (v instanceof File) {
+              s += `; filename="${v.name}"\r
+Content-Type: ${v.type || "application/octet-stream"}\r
+\r
+`;
+              const fb = new Uint8Array(await v.arrayBuffer());
+              s += new TextDecoder("latin1").decode(fb);
+            } else {
+              s += `\r
+\r
+${v}`;
+            }
+            s += `\r
+`;
+          }
+          s += `--${boundary}--\r
+`;
+          bytes = new TextEncoder().encode(s);
+          headerArr.push([
+            "content-type",
+            `multipart/form-data; boundary=${boundary}`
+          ]);
+        } else {
+          bytes = new TextEncoder().encode(String(body));
+        }
+        bodyB64 = bytesToB64(bytes);
+      }
+      return new Promise((resolve, reject) => {
+        pending.set(id, {
+          resolve: (msg) => {
+            if (msg.error) {
+              reject(new Error(msg.error.message ?? "tunnel error"));
+              return;
+            }
+            resolve({
+              status: msg.status,
+              headers: msg.headers,
+              bytes: msg.bodyB64 ? b64ToBytes(msg.bodyB64) : new Uint8Array(0)
+            });
+          },
+          reject
+        });
+        p.postMessage({
+          type: "http.req",
+          id,
+          method,
+          path,
+          headers: headerArr,
+          bodyB64
+        });
+      });
+    }
+    async function tunnelFetch(input, init) {
+      let urlStr;
+      let method = init?.method ?? "GET";
+      let headers = init?.headers;
+      let body = init?.body;
+      if (input instanceof Request) {
+        urlStr = input.url;
+        method = init?.method ?? input.method;
+        headers = init?.headers ?? input.headers;
+        if (body == null && input.body) {
+          body = await input.arrayBuffer();
+        }
+      } else {
+        urlStr = String(input);
+      }
+      if (isExternalUrl2(urlStr)) {
+        return originalFetch(input, init);
+      }
+      const relPath = normalizeToRelPath2(urlStr);
+      const r = await httpReq(method, relPath, body ?? null, headers);
+      const respHeaders = new Headers;
+      for (const [k, v] of r.headers ?? [])
+        respHeaders.set(k, v);
+      return new Response(r.bytes, {
+        status: r.status,
+        headers: respHeaders
+      });
+    }
+
+    class TunnelWebSocket extends EventTarget {
+      readyState = 0;
+      static CONNECTING = 0;
+      static OPEN = 1;
+      static CLOSING = 2;
+      static CLOSED = 3;
+      CONNECTING = 0;
+      OPEN = 1;
+      CLOSING = 2;
+      CLOSED = 3;
+      url;
+      binaryType = "blob";
+      bufferedAmount = 0;
+      protocol = "";
+      extensions = "";
+      onopen = null;
+      onmessage = null;
+      onclose = null;
+      onerror = null;
+      _id;
+      constructor(urlIn, _protocols) {
+        super();
+        const urlStr = String(urlIn);
+        this.url = urlStr;
+        this._id = newId();
+        openWs.set(this._id, this);
+        const path = normalizeToRelPath2(urlStr);
+        (async () => {
+          const p = port ?? await portReady;
+          p.postMessage({ type: "ws.open", id: this._id, path });
+        })();
+      }
+      _handle(msg) {
+        if (msg.type === "ws.opened") {
+          this.readyState = 1;
+          const ev = new Event("open");
+          this.onopen?.(ev);
+          this.dispatchEvent(ev);
+        } else if (msg.type === "ws.message") {
+          const bytes = msg.dataB64 ? b64ToBytes(msg.dataB64) : new Uint8Array(0);
+          let data;
+          if (msg.binary) {
+            data = this.binaryType === "arraybuffer" ? bytes.buffer : new Blob([bytes]);
+          } else {
+            data = new TextDecoder().decode(bytes);
+          }
+          const ev = new MessageEvent("message", { data });
+          this.onmessage?.(ev);
+          this.dispatchEvent(ev);
+        } else if (msg.type === "ws.closed") {
+          this.readyState = 3;
+          const ev = new CloseEvent("close", {
+            code: msg.code ?? 1000,
+            reason: msg.reason ?? ""
+          });
+          this.onclose?.(ev);
+          this.dispatchEvent(ev);
+          openWs.delete(this._id);
+        } else if (msg.type === "ws.error") {
+          const ev = new Event("error");
+          this.onerror?.(ev);
+          this.dispatchEvent(ev);
+        }
+      }
+      send(data) {
+        (async () => {
+          const p = port ?? await portReady;
+          let bytes;
+          let binary = false;
+          if (typeof data === "string") {
+            bytes = new TextEncoder().encode(data);
+          } else if (data instanceof Blob) {
+            bytes = new Uint8Array(await data.arrayBuffer());
+            binary = true;
+          } else if (data instanceof ArrayBuffer) {
+            bytes = new Uint8Array(data);
+            binary = true;
+          } else if (ArrayBuffer.isView(data)) {
+            bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+            binary = true;
+          } else {
+            bytes = new TextEncoder().encode(String(data));
+          }
+          p.postMessage({
+            type: "ws.send",
+            id: this._id,
+            dataB64: bytesToB64(bytes),
+            binary
+          });
+        })();
+      }
+      close(code, reason) {
+        (async () => {
+          const p = port ?? await portReady;
+          p.postMessage({ type: "ws.close", id: this._id, code, reason });
+        })();
+      }
+      addEventListener(type, listener, options) {
+        super.addEventListener(type, listener, options);
+      }
+    }
+
+    class TunnelXHR extends EventTarget {
+      static UNSENT = 0;
+      static OPENED = 1;
+      static HEADERS_RECEIVED = 2;
+      static LOADING = 3;
+      static DONE = 4;
+      UNSENT = 0;
+      OPENED = 1;
+      HEADERS_RECEIVED = 2;
+      LOADING = 3;
+      DONE = 4;
+      readyState = 0;
+      status = 0;
+      statusText = "";
+      responseText = "";
+      response = null;
+      responseType = "";
+      responseURL = "";
+      withCredentials = false;
+      timeout = 0;
+      upload = new EventTarget;
+      onreadystatechange = null;
+      onload = null;
+      onerror = null;
+      onloadend = null;
+      onabort = null;
+      onprogress = null;
+      ontimeout = null;
+      _method = "GET";
+      _url = "";
+      _reqHeaders = [];
+      _respHeaders = [];
+      _aborted = false;
+      open(method, url) {
+        this._method = method;
+        this._url = url;
+        this.readyState = 1;
+        this.onreadystatechange?.();
+      }
+      setRequestHeader(name, value) {
+        this._reqHeaders.push([name, value]);
+      }
+      getAllResponseHeaders() {
+        return this._respHeaders.map(([k, v]) => `${k}: ${v}`).join(`\r
+`);
+      }
+      getResponseHeader(name) {
+        const lc = name.toLowerCase();
+        const hit = this._respHeaders.find(([k]) => k.toLowerCase() === lc);
+        return hit ? hit[1] : null;
+      }
+      abort() {
+        this._aborted = true;
+        this.readyState = 0;
+      }
+      send(body) {
+        if (isExternalUrl2(this._url)) {
+          const real = new originalXHR;
+          real.open(this._method, this._url);
+          for (const [k, v] of this._reqHeaders)
+            real.setRequestHeader(k, v);
+          real.onload = () => {
+            this.status = real.status;
+            this.responseText = real.responseText;
+            this.response = real.response;
+            this.readyState = 4;
+            this.onreadystatechange?.();
+            this.onload?.();
+            this.onloadend?.();
+            this.dispatchEvent(new Event("load"));
+          };
+          real.onerror = () => {
+            this.onerror?.();
+            this.dispatchEvent(new Event("error"));
+          };
+          real.send(body);
+          return;
+        }
+        const relPath = normalizeToRelPath2(this._url);
+        httpReq(this._method, relPath, body ?? null, this._reqHeaders).then((r) => {
+          if (this._aborted)
+            return;
+          this.status = r.status;
+          this._respHeaders = r.headers ?? [];
+          this.responseText = new TextDecoder().decode(r.bytes);
+          if (this.responseType === "arraybuffer") {
+            this.response = r.bytes.buffer;
+          } else if (this.responseType === "blob") {
+            this.response = new Blob([r.bytes]);
+          } else if (this.responseType === "json") {
+            try {
+              this.response = JSON.parse(this.responseText);
+            } catch {
+              this.response = null;
+            }
+          } else {
+            this.response = this.responseText;
+          }
+          this.readyState = 4;
+          this.onreadystatechange?.();
+          this.onload?.();
+          this.onloadend?.();
+          this.dispatchEvent(new Event("load"));
+        }, () => {
+          if (this._aborted)
+            return;
+          this.onerror?.();
+          this.dispatchEvent(new Event("error"));
+        });
+      }
+    }
+
+    class TunnelEventSource extends EventTarget {
+      static CONNECTING = 0;
+      static OPEN = 1;
+      static CLOSED = 2;
+      readyState = 0;
+      url;
+      withCredentials = false;
+      onopen = null;
+      onmessage = null;
+      onerror = null;
+      constructor(url) {
+        super();
+        this.url = String(url);
+        (async () => {
+          try {
+            const relPath = normalizeToRelPath2(this.url);
+            const r = await httpReq("GET", relPath, null, [
+              ["accept", "text/event-stream"]
+            ]);
+            this.readyState = 1;
+            this.onopen?.(new Event("open"));
+            const text = new TextDecoder().decode(r.bytes);
+            for (const block of text.split(/\n\n/)) {
+              const data = block.split(`
+`).filter((l) => l.startsWith("data:")).map((l) => l.slice(5).trim()).join(`
+`);
+              if (data) {
+                const ev = new MessageEvent("message", { data });
+                this.onmessage?.(ev);
+                this.dispatchEvent(ev);
+              }
+            }
+            this.readyState = 2;
+          } catch {
+            this.onerror?.(new Event("error"));
+          }
+        })();
+      }
+      close() {
+        this.readyState = 2;
+      }
+    }
+    const SELF_HREF = (() => {
+      try {
+        return globalThis.location?.href ?? "";
+      } catch {
+        return "";
+      }
+    })();
+    const SELF_BASE_DIR = computeSelfBaseDir(SELF_HREF);
+    const objectUrls = new Set;
+    const objectUrlScripts = new Map;
+    function isSelfOriginUrl2(u) {
+      return isSelfOriginUrl(u, SELF_BASE_DIR, SELF_HREF, objectUrls);
+    }
+    function isExternalUrl2(u) {
+      return isExternalUrl(u, SELF_BASE_DIR, SELF_HREF, objectUrls);
+    }
+    function normalizeToRelPath2(u) {
+      return normalizeToRelPath(u, SELF_BASE_DIR);
+    }
+    const URL_ATTRS = new Set([
+      "src",
+      "srcset",
+      "href",
+      "poster",
+      "action",
+      "formaction",
+      "data",
+      "background",
+      "cite",
+      "longdesc",
+      "usemap",
+      "manifest"
+    ]);
+    const URL_STYLE_PROPS = new Set([
+      "background",
+      "backgroundImage",
+      "background-image",
+      "borderImage",
+      "border-image",
+      "borderImageSource",
+      "border-image-source",
+      "listStyle",
+      "list-style",
+      "listStyleImage",
+      "list-style-image",
+      "cursor",
+      "mask",
+      "maskImage",
+      "mask-image",
+      "webkitMask",
+      "-webkit-mask",
+      "webkitMaskImage",
+      "-webkit-mask-image",
+      "content",
+      "src"
+    ]);
+    const __BLOB_CACHE_MAX = 256;
+    const __BLOB_REVOKE_DELAY_MS = 30000;
+    const blobCache = new Map;
+    const blobStats = {
+      created: 0,
+      revoked: 0,
+      hits: 0,
+      misses: 0,
+      inFlightRevokes: 0
+    };
+    function __evictIfOverCap() {
+      while (blobCache.size > __BLOB_CACHE_MAX) {
+        const oldestKey = blobCache.keys().next().value;
+        if (oldestKey === undefined)
+          break;
+        const ent = blobCache.get(oldestKey);
+        blobCache.delete(oldestKey);
+        blobStats.inFlightRevokes++;
+        const t = setTimeout(() => {
+          ent.url.then((u) => {
+            if (typeof u === "string" && u.startsWith("blob:")) {
+              try {
+                URL.revokeObjectURL(u);
+                blobStats.revoked++;
+              } catch {}
+            }
+          }).catch(() => {}).finally(() => {
+            blobStats.inFlightRevokes--;
+          });
+        }, __BLOB_REVOKE_DELAY_MS);
+        ent.pendingRevoke = t;
+      }
+    }
+    function resolveToBlobUrl(rel) {
+      if (isExternalUrl2(rel))
+        return Promise.resolve(rel);
+      const hashIdx = rel.indexOf("#");
+      const pathPart = hashIdx >= 0 ? rel.slice(0, hashIdx) : rel;
+      const frag = hashIdx >= 0 ? rel.slice(hashIdx) : "";
+      const key = normalizeToRelPath2(pathPart);
+      let ent = blobCache.get(key);
+      if (ent) {
+        if (ent.pendingRevoke != null) {
+          clearTimeout(ent.pendingRevoke);
+          ent.pendingRevoke = undefined;
+          blobStats.inFlightRevokes--;
+        }
+        blobCache.delete(key);
+        blobCache.set(key, ent);
+        blobStats.hits++;
+      } else {
+        blobStats.misses++;
+        const url = httpReq("GET", blobRequestPath(key), null).then((r) => {
+          if (r.status < 200 || r.status >= 300) {
+            throw new Error(`Space resource returned HTTP ${r.status}`);
+          }
+          const ctHeader = r.headers.find(([k]) => k.toLowerCase() === "content-type");
+          const ct = ctHeader?.[1] ?? "application/octet-stream";
+          const blob = new Blob([r.bytes], { type: ct });
+          blobStats.created++;
+          return URL.createObjectURL(blob);
+        }).catch((error) => {
+          if (blobCache.get(key) === ent)
+            blobCache.delete(key);
+          throw error;
+        });
+        ent = { url };
+        blobCache.set(key, ent);
+        __evictIfOverCap();
+      }
+      return frag ? ent.url.then((b) => b + frag) : ent.url;
+    }
+    const HATCH_PIXEL_PREFIX = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+    const HATCH_FRAG = "#hatch=";
+    function isHatchPlaceholder(url) {
+      return url.indexOf(HATCH_PIXEL_PREFIX + HATCH_FRAG) === 0;
+    }
+    function unwrapHatchPlaceholder(url) {
+      if (!isHatchPlaceholder(url))
+        return null;
+      return decodeURIComponent(url.slice((HATCH_PIXEL_PREFIX + HATCH_FRAG).length));
+    }
+    async function rewriteCssTextAsync(text) {
+      const re = /url\(\s*(['"]?)([^'")]+)\1\s*\)/g;
+      const tasks = [];
+      let m;
+      while ((m = re.exec(text)) !== null) {
+        tasks.push({ match: m[0], index: m.index, url: m[2].trim() });
+      }
+      if (tasks.length === 0)
+        return text;
+      const resolved = await Promise.all(tasks.map(async (t) => {
+        if (t.url.startsWith("blob:"))
+          return t.url;
+        const unwrapped = unwrapHatchPlaceholder(t.url);
+        if (unwrapped != null) {
+          try {
+            return await resolveToBlobUrl(unwrapped);
+          } catch {
+            return t.url;
+          }
+        }
+        if (isExternalUrl2(t.url))
+          return t.url;
+        try {
+          return await resolveToBlobUrl(t.url);
+        } catch {
+          return t.url;
+        }
+      }));
+      let out = "";
+      let last = 0;
+      tasks.forEach((t, i) => {
+        out += text.slice(last, t.index);
+        out += `url("${resolved[i]}")`;
+        last = t.index + t.match.length;
+      });
+      out += text.slice(last);
+      return out;
+    }
+    function rewriteCssText(text) {
+      return rewriteCssTextAsync(text);
+    }
+    const mediaSourceLoads = new WeakMap;
+    window.addEventListener("error", (event) => {
+      const source = event.target;
+      if (!event.isTrusted || !(source instanceof HTMLSourceElement) || !(source.parentElement instanceof HTMLMediaElement) || source.hasAttribute("src"))
+        return;
+      const state = mediaSourceLoads.get(source);
+      if (state === "pending" || state === undefined && source.hasAttribute("data-hatch-src")) {
+        event.stopImmediatePropagation();
+      }
+    }, true);
+    function isElement(el) {
+      if (el instanceof Element)
+        return true;
+      const ownerWindow = el?.ownerDocument?.defaultView;
+      return ownerWindow != null && el instanceof ownerWindow.Element;
+    }
+    function setAttr(el, name, value, ...rest) {
+      if (!isElement(el)) {
+        return el.setAttribute(name, value, ...rest);
+      }
+      name = String(name);
+      if (value == null) {
+        if (name.toLowerCase() === "src" && el instanceof HTMLSourceElement) {
+          mediaSourceLoads.set(el, "settled");
+        }
+        try {
+          el.removeAttribute(name);
+        } catch {}
+        return;
+      }
+      const v = String(value);
+      const lcName = name.toLowerCase();
+      const tag = el.tagName?.toUpperCase();
+      if ((tag === "A" || tag === "BASE" || tag === "AREA") && lcName === "href") {
+        el.setAttribute(name, v);
+        return;
+      }
+      if (!URL_ATTRS.has(lcName) && lcName !== "style" && lcName !== "srcset") {
+        el.setAttribute(name, v);
+        return;
+      }
+      if (lcName === "srcset") {
+        const parts = v.split(",").map((s) => s.trim()).filter(Boolean);
+        Promise.all(parts.map(async (p) => {
+          const segs = p.split(/\s+/);
+          const url = segs[0];
+          const rest = segs.slice(1).join(" ");
+          if (isExternalUrl2(url))
+            return p;
+          const resolved = await resolveToBlobUrl(url);
+          return rest ? `${resolved} ${rest}` : resolved;
+        })).then((rebuilt) => {
+          try {
+            el.setAttribute("srcset", rebuilt.join(", "));
+          } catch {}
+        }, () => {
+          try {
+            el.dispatchEvent(new Event("error"));
+          } catch {}
+        });
+        return;
+      }
+      if (URL_ATTRS.has(lcName)) {
+        const isMediaSource = tag === "SOURCE" && lcName === "src";
+        if (isExternalUrl2(v)) {
+          if (isMediaSource)
+            mediaSourceLoads.set(el, "settled");
+          el.setAttribute(name, v);
+          return;
+        }
+        if (isMediaSource)
+          mediaSourceLoads.set(el, "pending");
+        if (tag === "IMG" || tag === "VIDEO" && lcName === "poster") {
+          el.setAttribute(name, TRANSPARENT_PIXEL);
+        }
+        resolveToBlobUrl(v).then((blobUrl) => {
+          if (isMediaSource)
+            mediaSourceLoads.set(el, "settled");
+          try {
+            el.setAttribute(name, blobUrl);
+            if (isMediaSource) {
+              const media = el.parentElement;
+              if (media instanceof HTMLMediaElement && media.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
+                const nextSibling = el.nextSibling;
+                el.remove();
+                media.insertBefore(el, nextSibling);
+              }
+            }
+          } catch {}
+        }, () => {
+          if (isMediaSource)
+            mediaSourceLoads.set(el, "settled");
+          if (isMediaSource || tag === "IMG") {
+            el.dispatchEvent(new Event("error"));
+          }
+        });
+        return;
+      }
+      if (lcName === "style") {
+        setStyleAttr(el, v);
+        return;
+      }
+      el.setAttribute(name, v);
+    }
+    function setAttrNS(el, ns, name, value, ...rest) {
+      if (!isElement(el)) {
+        return el.setAttributeNS(ns, name, value, ...rest);
+      }
+      name = String(name);
+      if (value == null) {
+        try {
+          el.removeAttributeNS(ns ?? null, name);
+        } catch {}
+        return;
+      }
+      const v = String(value);
+      const lcName = name.split(":").pop().toLowerCase();
+      if (lcName === "href" && URL_ATTRS.has("href")) {
+        if (isExternalUrl2(v)) {
+          el.setAttributeNS(ns ?? null, name, v);
+          return;
+        }
+        resolveToBlobUrl(v).then((blobUrl) => {
+          try {
+            el.setAttributeNS(ns ?? null, name, blobUrl);
+          } catch {}
+        }, () => {});
+        return;
+      }
+      try {
+        el.setAttributeNS(ns ?? null, name, v);
+      } catch {}
+    }
+    function setUrlProp(el, name, value) {
+      if (isElement(el)) {
+        setAttr(el, name.toLowerCase(), value);
+      } else {
+        el[name] = value;
+      }
+      return value;
+    }
+    const TRANSPARENT_PIXEL = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+    const HTML_TAG_ATTRS = {
+      img: ["src", "srcset", "poster"],
+      image: ["href"],
+      video: ["src", "poster"],
+      audio: ["src"],
+      source: ["src", "srcset"],
+      script: ["src"],
+      link: ["href"],
+      iframe: ["src"],
+      embed: ["src"],
+      object: ["data"],
+      track: ["src"],
+      input: ["src"],
+      form: ["action"],
+      button: ["formaction"],
+      use: ["href"]
+    };
+    function rewriteHtmlString(html) {
+      return html.replace(/<([a-zA-Z][a-zA-Z0-9-]*)\b([^>]*)>/g, (m, tag, attrs) => {
+        const lc = String(tag).toLowerCase();
+        const candidates = HTML_TAG_ATTRS[lc];
+        if (!candidates)
+          return m;
+        let out = attrs;
+        for (const a of candidates) {
+          const re = new RegExp(`\\b${a}\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>]+))`, "i");
+          const matched = out.match(re);
+          if (!matched)
+            continue;
+          const value = matched[2] ?? matched[3] ?? matched[4] ?? "";
+          if (isExternalUrl2(value))
+            continue;
+          out = out.replace(re, `data-hatch-${a}="${value.replace(/"/g, "&quot;")}"`);
+        }
+        const styleRe = /\bstyle\s*=\s*("([^"]*)"|'([^']*)')/i;
+        const sm = out.match(styleRe);
+        if (sm) {
+          const value = sm[2] ?? sm[3] ?? "";
+          if (value.includes("url(")) {
+            out = out.replace(styleRe, `data-hatch-style="${value.replace(/"/g, "&quot;")}"`);
+          }
+        }
+        return `<${tag}${out}>`;
+      });
+    }
+    const HTML_URL_ATTRS_BY_TAG = {
+      IMG: ["src", "srcset", "poster"],
+      IMAGE: ["href"],
+      VIDEO: ["src", "poster"],
+      AUDIO: ["src"],
+      SOURCE: ["src", "srcset"],
+      SCRIPT: ["src"],
+      LINK: ["href"],
+      IFRAME: ["src"],
+      EMBED: ["src"],
+      OBJECT: ["data"],
+      TRACK: ["src"],
+      INPUT: ["src"],
+      FORM: ["action"],
+      BUTTON: ["formaction"],
+      USE: ["href", "xlink:href"]
+    };
+    function rewriteSubtreeForTunnel(root) {
+      if (!root)
+        return;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
+      let n = walker.currentNode;
+      if (root.nodeType === 1)
+        processOne(root);
+      while (n = walker.nextNode()) {
+        processOne(n);
+      }
+    }
+    function processOne(el) {
+      const tag = (el.tagName ?? "").toUpperCase();
+      const attrs = HTML_URL_ATTRS_BY_TAG[tag];
+      if (attrs) {
+        for (const a of attrs) {
+          const v = el.getAttribute(a);
+          if (v == null)
+            continue;
+          if (isExternalUrl2(v))
+            continue;
+          el.setAttribute("data-hatch-" + a, v);
+          el.removeAttribute(a);
+        }
+      }
+      const style = el.getAttribute("style");
+      if (style && style.includes("url(")) {
+        el.setAttribute("data-hatch-style", style);
+        el.removeAttribute("style");
+      }
+    }
+    function parseAndCleanHtml(html) {
+      const tpl = document.createElement("template");
+      tpl.innerHTML = html;
+      rewriteSubtreeForTunnel(tpl.content);
+      return tpl.content;
+    }
+    function setInnerHTML(el, html, which = "innerHTML") {
+      const s = html == null ? "" : String(html);
+      if (which === "innerHTML" && typeof el.tagName === "string" && el.tagName.toUpperCase() === "TEMPLATE") {
+        try {
+          el.innerHTML = s;
+        } catch {}
+        return;
+      }
+      if (which === "outerHTML") {
+        const frag = parseAndCleanHtml(s);
+        const wrap = document.createElement("div");
+        wrap.appendChild(frag);
+        try {
+          el.outerHTML = wrap.innerHTML;
+        } catch {}
+        queueMicrotask(() => processDataHatchAttrs(document.body));
+        return;
+      }
+      const frag = parseAndCleanHtml(s);
+      try {
+        while (el.firstChild)
+          el.removeChild(el.firstChild);
+        el.appendChild(frag);
+      } catch {}
+      queueMicrotask(() => processDataHatchAttrs(el));
+    }
+    function insertAdjacentHTMLT(el, position, html) {
+      const s = html == null ? "" : String(html);
+      const frag = parseAndCleanHtml(s);
+      const wrap = document.createElement("template");
+      wrap.content.appendChild(frag);
+      try {
+        el.insertAdjacentHTML(position, wrap.innerHTML);
+      } catch {}
+      queueMicrotask(() => processDataHatchAttrs(document.body));
+    }
+    function processDataHatchAttrs(root) {
+      const SELECTORS = "[data-hatch-src], [data-hatch-href], [data-hatch-srcset], [data-hatch-poster], [data-hatch-action], [data-hatch-data], [data-hatch-style]";
+      root.querySelectorAll(SELECTORS).forEach((el) => {
+        const attrs = el.getAttributeNames();
+        for (const a of attrs) {
+          if (!a.startsWith("data-hatch-"))
+            continue;
+          const real = a.slice("data-hatch-".length);
+          const value = el.getAttribute(a) ?? "";
+          el.removeAttribute(a);
+          if (real === "style")
+            setStyleAttr(el, value);
+          else
+            setAttr(el, real, value);
+        }
+      });
+    }
+    const styleProxyCache = new WeakMap;
+    function getStyle(el) {
+      if (el == null)
+        return el;
+      let real;
+      try {
+        real = el.style;
+      } catch {
+        return;
+      }
+      if (real == null || typeof real !== "object" && typeof real !== "function") {
+        return real;
+      }
+      let proxy = styleProxyCache.get(real);
+      if (proxy)
+        return proxy;
+      proxy = new Proxy(real, {
+        get(target, prop, _receiver) {
+          const v = Reflect.get(target, prop, target);
+          if (typeof v === "function")
+            return v.bind(target);
+          return v;
+        },
+        set(target, prop, value) {
+          if (typeof prop === "string") {
+            setStyle(el, prop, value);
+            return true;
+          }
+          return Reflect.set(target, prop, value, target);
+        }
+      });
+      styleProxyCache.set(real, proxy);
+      return proxy;
+    }
+    function setStyle(el, propName, value) {
+      const v = value == null ? "" : String(value);
+      if (propName.startsWith("--")) {
+        rewriteCssText(v).then((rewritten) => {
+          try {
+            el.style.setProperty(propName, rewritten);
+          } catch {}
+        });
+        return;
+      }
+      if (URL_STYLE_PROPS.has(propName) && v.includes("url(")) {
+        rewriteCssText(v).then((rewritten) => {
+          try {
+            el.style[propName] = rewritten;
+          } catch {}
+        });
+        return;
+      }
+      try {
+        el.style[propName] = v;
+      } catch {}
+    }
+    function setStyleAttr(el, attrValue) {
+      if (!attrValue.includes("url(")) {
+        el.setAttribute("style", attrValue);
+        return;
+      }
+      rewriteCssText(attrValue).then((rewritten) => {
+        try {
+          el.setAttribute("style", rewritten);
+        } catch {}
+      });
+    }
+    function setStyleText(styleEl, text) {
+      if (!(styleEl instanceof HTMLStyleElement)) {
+        try {
+          styleEl.textContent = text;
+        } catch {}
+        return;
+      }
+      if (!text.includes("url(")) {
+        styleEl.textContent = text;
+        return;
+      }
+      rewriteCssText(text).then((rewritten) => {
+        try {
+          styleEl.textContent = rewritten;
+        } catch {}
+      });
+    }
+    function tunnelImage(_w, _h) {
+      const img = new originalImage;
+      const desc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
+      if (desc?.set) {
+        const origSet = desc.set;
+        const origGet = desc.get;
+        Object.defineProperty(img, "src", {
+          configurable: true,
+          get() {
+            return origGet.call(img);
+          },
+          set(v) {
+            if (v == null)
+              return origSet.call(img, "");
+            const s = String(v);
+            if (isExternalUrl2(s))
+              return origSet.call(img, s);
+            resolveToBlobUrl(s).then((b) => origSet.call(img, b), () => origSet.call(img, s));
+          }
+        });
+      }
+      return img;
+    }
+    function tunnelSendBeacon(url, data) {
+      tunnelFetch(url, { method: "POST", body: data, keepalive: true }).catch(() => {});
+      return true;
+    }
+    function tunnelWorker(url, options) {
+      const own = ownObjectUrl(url, objectUrls);
+      if (own === null || typeof originalWorker !== "function") {
+        throw new Error("[__tunnel] new Worker() is not supported in Muse Spaces.");
+      }
+      const script = objectUrlScripts.get(own);
+      return new originalWorker(script === undefined ? own : originalCreateObjectURL(workerScriptBlob(script)), options);
+    }
+    function tunnelImport(spec) {
+      throw new Error("[__tunnel] dynamic import() of '" + String(spec) + "' is not supported in Muse Spaces.");
+    }
+    function installCssObserver() {
+      try {
+        const proto = window.CSSStyleSheet?.prototype;
+        if (proto) {
+          const origInsertRule = proto.insertRule;
+          proto.insertRule = function(rule, index) {
+            if (typeof rule === "string" && rule.includes("url(")) {
+              const idx = origInsertRule.call(this, rule, index);
+              rewriteCssText(rule).then((rewritten) => {
+                if (rewritten !== rule) {
+                  try {
+                    this.deleteRule(idx);
+                    origInsertRule.call(this, rewritten, idx);
+                  } catch {}
+                }
+              });
+              return idx;
+            }
+            return origInsertRule.call(this, rule, index);
+          };
+          const origReplace = proto.replace;
+          if (origReplace) {
+            proto.replace = function(text) {
+              if (typeof text === "string" && text.includes("url(")) {
+                return rewriteCssText(text).then((rewritten) => origReplace.call(this, rewritten));
+              }
+              return origReplace.call(this, text);
+            };
+          }
+          const origReplaceSync = proto.replaceSync;
+          if (origReplaceSync) {
+            proto.replaceSync = function(text) {
+              if (typeof text === "string" && text.includes("url(")) {
+                const ret = origReplaceSync.call(this, text);
+                rewriteCssText(text).then((rewritten) => {
+                  try {
+                    origReplaceSync.call(this, rewritten);
+                  } catch {}
+                });
+                return ret;
+              }
+              return origReplaceSync.call(this, text);
+            };
+          }
+        }
+      } catch (e) {}
+      function sweepSheet(sheet) {
+        try {
+          const rules = sheet.cssRules;
+          for (let i = 0;i < rules.length; i++) {
+            const rule = rules[i];
+            const txt = rule.cssText;
+            if (txt && (txt.includes(HATCH_FRAG) || txt.includes("url(") && !/url\(\s*["']?(blob:|https?:|data:image\/gif;base64,R0)/.test(txt))) {
+              rewriteCssText(txt).then((rewritten) => {
+                if (rewritten !== txt) {
+                  try {
+                    sheet.deleteRule(i);
+                    sheet.insertRule(rewritten, i);
+                  } catch {}
+                }
+              });
+            }
+          }
+        } catch {}
+      }
+      function sweepAll() {
+        for (const sheet of Array.from(document.styleSheets)) {
+          sweepSheet(sheet);
+        }
+      }
+      const mo = new MutationObserver((mutations) => {
+        for (const m of mutations) {
+          for (const node of Array.from(m.addedNodes)) {
+            if (node instanceof HTMLStyleElement) {
+              const txt = node.textContent ?? "";
+              if (txt.includes("url(")) {
+                rewriteCssText(txt).then((rewritten) => {
+                  if (rewritten !== txt) {
+                    try {
+                      node.textContent = rewritten;
+                    } catch {}
+                  }
+                });
+              }
+            } else if (node instanceof HTMLLinkElement && node.rel === "stylesheet") {
+              node.addEventListener("load", () => sweepSheet(node.sheet), { once: true });
+            }
+          }
+        }
+      });
+      mo.observe(document, { subtree: true, childList: true });
+      Promise.resolve().then(sweepAll);
+      setTimeout(sweepAll, 0);
+      setTimeout(sweepAll, 50);
+      setTimeout(sweepAll, 250);
+    }
+    function rewriteAuthoredHtml() {
+      const SELECTORS = "[data-hatch-src], [data-hatch-href], [data-hatch-srcset]";
+      document.querySelectorAll(SELECTORS).forEach((el) => {
+        const src = el.getAttribute("data-hatch-src");
+        const href = el.getAttribute("data-hatch-href");
+        const srcset = el.getAttribute("data-hatch-srcset");
+        if (src)
+          setAttr(el, "src", src);
+        if (href)
+          setAttr(el, "href", href);
+        if (srcset)
+          setAttr(el, "srcset", srcset);
+      });
+    }
+    let historyUrlWarned = false;
+    function warnHistoryUrlDropped(method, url) {
+      if (url === undefined || url === null)
+        return;
+      if (historyUrlWarned)
+        return;
+      historyUrlWarned = true;
+      try {
+        console.warn("[__tunnel] history." + method + "() was called with a URL; the URL was ignored. A Muse web artifact " + "renders in an opaque origin with no navigable URL of its own, so " + "the browser rejects any URL change. State kept in the URL will not " + "persist or survive a reload — keep it in component state, or in " + "the artifact's database through a server action.");
+      } catch {}
+    }
+    const originalFetch = globalThis.fetch?.bind(globalThis) ?? (() => {
+      throw new Error("no native fetch");
+    });
+    const originalXHR = globalThis.XMLHttpRequest;
+    const originalWorker = globalThis.Worker;
+    const originalCreateObjectURL = URL.createObjectURL.bind(URL);
+    const originalImage = globalThis.Image;
+    const tunnel = {
+      fetch: tunnelFetch,
+      XHR: TunnelXHR,
+      WebSocket: TunnelWebSocket,
+      EventSource: TunnelEventSource,
+      Image: tunnelImage,
+      Worker: tunnelWorker,
+      import: tunnelImport,
+      sendBeacon: tunnelSendBeacon,
+      setAttr,
+      setAttrNS,
+      setUrlProp,
+      setStyle,
+      getStyle,
+      setStyleAttr,
+      setStyleText,
+      setInnerHTML,
+      insertAdjacentHTML: insertAdjacentHTMLT,
+      rewriteCssText,
+      resolveToBlobUrl,
+      processDataHatchAttrs,
+      rewriteHtmlString,
+      _resolveUrlString: (v) => v,
+      _resolveCssValue: (v) => v,
+      _resolveCssText: (v) => v,
+      _resolveStyleProp: (v) => v,
+      _importMeta: {
+        get url() {
+          return importMetaUrl(SELF_HREF, SELF_BASE_DIR);
+        }
+      },
+      _state: {
+        get port() {
+          return port;
+        },
+        get inFlight() {
+          return pending.size;
+        },
+        get blobCacheSize() {
+          return blobCache.size;
+        },
+        get blobStats() {
+          return { ...blobStats };
+        }
+      }
+    };
+    globalThis.__tunnel = tunnel;
+    window.__tunnel = tunnel;
+    try {
+      globalThis.fetch = tunnelFetch;
+      window.fetch = tunnelFetch;
+      globalThis.XMLHttpRequest = TunnelXHR;
+      window.XMLHttpRequest = TunnelXHR;
+      globalThis.WebSocket = TunnelWebSocket;
+      window.WebSocket = TunnelWebSocket;
+      globalThis.EventSource = TunnelEventSource;
+      window.EventSource = TunnelEventSource;
+      const nav = globalThis.navigator;
+      if (nav && typeof nav.sendBeacon === "function") {
+        nav.sendBeacon = (url, data) => tunnelSendBeacon(url, data);
+      }
+      const NativeURL = globalThis.URL;
+      const TunnelURL = function(url, base) {
+        return resolveTunnelUrl(url, base, SELF_HREF, NativeURL);
+      };
+      TunnelURL.prototype = NativeURL.prototype;
+      for (const k of Object.getOwnPropertyNames(NativeURL)) {
+        if (k === "prototype" || k === "length" || k === "name")
+          continue;
+        try {
+          TunnelURL[k] = NativeURL[k];
+        } catch {}
+      }
+      globalThis.URL = TunnelURL;
+      window.URL = TunnelURL;
+    } catch {}
+    try {
+      const hist = globalThis.history;
+      if (hist && typeof hist.pushState === "function" && typeof hist.replaceState === "function") {
+        const nativePushState = hist.pushState.bind(hist);
+        const nativeReplaceState = hist.replaceState.bind(hist);
+        hist.pushState = function(state, title, url) {
+          warnHistoryUrlDropped("pushState", url);
+          return nativePushState(state, title ?? "");
+        };
+        hist.replaceState = function(state, title, url) {
+          warnHistoryUrlDropped("replaceState", url);
+          return nativeReplaceState(state, title ?? "");
+        };
+      }
+    } catch {}
+    try {
+      const nativeCreateObjectURL = URL.createObjectURL.bind(URL);
+      const nativeRevokeObjectURL = URL.revokeObjectURL.bind(URL);
+      URL.createObjectURL = function(obj) {
+        const created = nativeCreateObjectURL(obj);
+        try {
+          objectUrls.add(created);
+          if (isWorkerScriptBlob(obj))
+            objectUrlScripts.set(created, obj);
+        } catch {}
+        return created;
+      };
+      URL.revokeObjectURL = function(objectUrl) {
+        try {
+          objectUrls.delete(objectUrl);
+          objectUrlScripts.delete(objectUrl);
+        } catch {}
+        nativeRevokeObjectURL(objectUrl);
+      };
+    } catch {}
+    const announceEpoch = Math.random().toString(36).slice(2) + "-" + Date.now().toString(36);
+    let announceTimer = null;
+    function announce() {
+      try {
+        window.parent.postMessage({ type: "bundle:ready", epoch: announceEpoch }, "*");
+      } catch {}
+    }
+    function startAnnouncing() {
+      announce();
+      announceTimer = setInterval(() => {
+        if (port != null) {
+          if (announceTimer != null)
+            clearInterval(announceTimer);
+          announceTimer = null;
+          return;
+        }
+        announce();
+      }, 120);
+    }
+    function onParentMessage(ev) {
+      const data = ev.data;
+      if (!data || typeof data !== "object")
+        return;
+      if (data.type === "bundle:init-port" && ev.ports && ev.ports[0]) {
+        if (port != null)
+          return;
+        if (announceTimer != null) {
+          clearInterval(announceTimer);
+          announceTimer = null;
+        }
+        port = ev.ports[0];
+        port.onmessage = (pe) => {
+          const msg = pe.data;
+          if (!msg || typeof msg !== "object")
+            return;
+          if (msg.type === "http.res") {
+            const ent = pending.get(msg.id);
+            if (ent) {
+              pending.delete(msg.id);
+              ent.resolve(msg);
+            }
+          } else if (msg.type === "ws.opened" || msg.type === "ws.message" || msg.type === "ws.closed" || msg.type === "ws.error") {
+            openWs.get(msg.id)?._handle(msg);
+          }
+        };
+        port.start?.();
+        portReadyResolve?.(port);
+        installCssObserver();
+        rewriteAuthoredHtml();
+        try {
+          window.parent.postMessage({ type: "bundle:port-attached" }, "*");
+        } catch {}
+      }
+    }
+    window.addEventListener("message", onParentMessage);
+    installDownloadLinks(tunnelFetch, isExternalUrl2, __BLOB_REVOKE_DELAY_MS);
+    if (document.readyState === "complete" || document.readyState === "interactive") {
+      startAnnouncing();
+    } else {
+      document.addEventListener("DOMContentLoaded", startAnnouncing);
+    }
+  })();
+})();
+
+;
+"use strict";
+var QUESTIONS = [{
+  tag: "当前状态",
+  dim: "work",
+  q: "你目前的状态是？",
+  strength: "职业状态稳定，是审核里最省心的一类。",
+  options: [{
+    t: "在职（公司职员）",
+    s: 10
+  }, {
+    t: "个体户或企业主",
+    s: 8
+  }, {
+    t: "自由职业",
+    s: 5,
+    fix: "自由职业要把收入来源说清楚：准备近一年的接单或合作流水、平台收入证明，能配上完税记录更好，别只交一张存款证明。"
+  }, {
+    t: "学生",
+    s: 4,
+    fix: "学生本人财力弱是常态：用父母的在职证明、收入和存款送签，再附户口本等能证明亲属关系的材料。"
+  }, {
+    t: "退休",
+    s: 6
+  }, {
+    t: "暂无工作",
+    s: 1,
+    fix: "无业状态是日签最吃亏的一项：建议先有稳定收入和社保记录后再送，或以配偶、父母的财力材料为主送签。"
+  }]
+}, {
+  tag: "年收入",
+  dim: "finance",
+  q: "你的年收入（税前）大约是？",
+  strength: "年收入扎实，财力门槛这一项基本不用担心。",
+  options: [{
+    t: "50 万以上",
+    s: 10
+  }, {
+    t: "30–50 万",
+    s: 8.5
+  }, {
+    t: "20–30 万",
+    s: 7
+  }, {
+    t: "10–20 万",
+    s: 5,
+    fix: "年收入刚过单次的线：再配一份等额存款证明更稳，收入和存款两个口径占住一个即可。"
+  }, {
+    t: "5–10 万",
+    s: 3,
+    fix: "年收入不到 10 万时改走存款口径：开 10 万左右的存款证明补足，单次签常见口径是收入或存款二选一达标。"
+  }, {
+    t: "5 万以下",
+    s: 1,
+    fix: "收入口径基本走不通：靠足额存款证明加稳定流水补，或先把目标降到单次，别硬冲多次签。"
+  }]
+}, {
+  tag: "完税证明",
+  dim: "finance",
+  q: "能提供近 12 个月的个人所得税完税证明吗？",
+  strength: "个税完税证明拿得出手——多次签最看重的就是它。",
+  options: [{
+    t: "能，纳税额较高",
+    s: 10
+  }, {
+    t: "能，但纳税额一般",
+    s: 7
+  }, {
+    t: "没有税单，只有工资流水",
+    s: 4,
+    fix: "没有税单就用工资流水＋在职证明组合，并优先选认可流水口径的送签社；想冲三年、五年多次，先攒满 12 个月个税记录再说。"
+  }, {
+    t: "都没有",
+    s: 1,
+    fix: "税单和工资流水都没有，收入真实性很难自证：先从每月固定工资入账、正常申报个税做起，攒半年以上再送签。"
+  }]
+}, {
+  tag: "银行流水",
+  dim: "finance",
+  q: "你的银行流水情况？",
+  strength: "工资流水稳定规律，收入真实性很容易被认可。",
+  options: [{
+    t: "每月有固定工资入账，很稳定",
+    s: 10
+  }, {
+    t: "有入账但不稳定",
+    s: 6
+  }, {
+    t: "流水很少",
+    s: 3,
+    fix: "提前 3–6 个月养流水：每月固定日期有一笔规律入账、保持稳定余额，避免临送签前大额快进快出。"
+  }, {
+    t: "基本不用银行卡",
+    s: 1,
+    fix: "收入尽量走银行卡：每月固定入账并保留余额，连续养 3–6 个月流水后再送签，现金收入很难被认可。"
+  }]
+}, {
+  tag: "存款证明",
+  dim: "finance",
+  q: "能开出的存款证明金额？",
+  strength: "存款证明额度充足，财力兜底够硬。",
+  options: [{
+    t: "50 万以上",
+    s: 10
+  }, {
+    t: "20–50 万",
+    s: 8
+  }, {
+    t: "10–20 万",
+    s: 6
+  }, {
+    t: "5–10 万",
+    s: 4,
+    fix: "存款略低于单次常见的 10 万口径：可以和年收入合并看，或补到 10 万左右再开证明，别借钱临时拼数。"
+  }, {
+    t: "5 万以下",
+    s: 2,
+    fix: "存款证明金额明显不足：先积累到与目标档位匹配的额度（单次约 10 万），且资金来源要能对上你的收入。"
+  }, {
+    t: "开不出",
+    s: 0,
+    fix: "开不出存款证明时，收入和税单必须足够硬；否则先攒一笔能开证明的存款再送签。"
+  }]
+}, {
+  tag: "存款状态",
+  dim: "finance",
+  q: "这笔存款的状态？",
+  strength: "存款是长期积累的，来源经得起问。",
+  options: [{
+    t: "长期积累，已存半年以上",
+    s: 10
+  }, {
+    t: "一部分是近期存入的",
+    s: 6
+  }, {
+    t: "近一个月临时存入的大额资金",
+    s: 2,
+    fix: "临时存入的大额资金最容易被挑：提前 3–6 个月分批存入、让钱在账上留出历史，并能说明来源（工资结余、理财赎回等）。"
+  }]
+}, {
+  tag: "在职时长",
+  dim: "work",
+  q: "你在当前单位的工作时长？",
+  strength: "在现单位时间够长，工作稳定性没问题。",
+  options: [{
+    t: "3 年以上",
+    s: 10
+  }, {
+    t: "1–3 年",
+    s: 8
+  }, {
+    t: "6–12 个月",
+    s: 5,
+    fix: "在职时间偏短：用社保连续缴纳记录和劳动合同补强，或等满 1 年再送签更稳。"
+  }, {
+    t: "6 个月以内",
+    s: 3,
+    fix: "刚入职不久，稳定性说服力弱：建议至少干满 6 个月、社保连续缴上后再送；急着去可以先按单次试。"
+  }, {
+    t: "不适用（学生 / 退休）",
+    s: 5,
+    fix: "学生或退休不看在职时长，审核会转而看资助人的在职与财力，或退休金流水是否稳定，提前把这部分材料备齐。"
+  }]
+}, {
+  tag: "社保公积金",
+  dim: "work",
+  q: "社保 / 公积金缴纳情况？",
+  strength: "社保连续缴纳满一年，稳定性和国内约束都加分。",
+  options: [{
+    t: "连续缴纳 1 年以上",
+    s: 10
+  }, {
+    t: "有缴但不满 1 年",
+    s: 6
+  }, {
+    t: "没有缴纳",
+    s: 2,
+    fix: "没有社保是明显短板：自由职业可以按灵活就业身份自行缴纳，连续缴满半年到一年再送签，差距会很明显。"
+  }, {
+    t: "不适用",
+    s: 5,
+    fix: "不适用社保的人群，审核会更看重其他约束材料：学生的在读证明、退休人员的退休证与退休金流水要备齐。"
+  }]
+}, {
+  tag: "出境记录",
+  dim: "travel",
+  q: "你的出境记录？",
+  strength: "有不错的出境记录，按时回国已经用行动证明过。",
+  options: [{
+    t: "有日本出入境记录且按时回国",
+    s: 10
+  }, {
+    t: "去过欧美 / 澳新 / 申根 / 英国等发达国家",
+    s: 8
+  }, {
+    t: "只去过东南亚等免签或落地签国家",
+    s: 5,
+    fix: "出境记录偏薄：加分有限但不是硬伤，先按单次送，去一次日本按时回来，之后冲多次会顺很多。"
+  }, {
+    t: "白本护照（没出过国）",
+    s: 3,
+    fix: "白本护照不是硬伤，但缺少信用背书：可以先去一趟免签或落地签国家积累记录，或直接先办单次签去一次日本。"
+  }]
+}, {
+  tag: "不良记录",
+  dim: "travel",
+  q: "有没有不良出入境记录？",
+  strength: "无拒签、无逾期，出境信用记录干净。",
+  options: [{
+    t: "从无拒签、无逾期",
+    s: 10
+  }, {
+    t: "有过其他国家拒签史",
+    s: 4,
+    fix: "有拒签史要在材料里如实体现，并把行程和财力材料做扎实；刻意隐瞒一旦被查出，比拒签本身更严重。"
+  }, {
+    t: "有过逾期滞留或日本拒签史",
+    s: 0,
+    fix: "有逾期滞留或日本拒签史：先间隔一段时间，并用其他国家的良好出境记录重新积累信用，再考虑送签。"
+  }]
+}, {
+  tag: "申请领区",
+  dim: "ties",
+  q: "你的常住地与申请领区？",
+  strength: "常住地与领区对得上，送签路径顺畅。",
+  options: [{
+    t: "常住地在领区内，社保或居住证齐全",
+    s: 10
+  }, {
+    t: "常住地在领区内但证明不全",
+    s: 6
+  }, {
+    t: "需要跨领区送签",
+    s: 3,
+    fix: "跨领区送签容易被退回：先补办常住地的居住证，或回户籍地所在领区送签，别侥幸混送。"
+  }]
+}, {
+  tag: "家庭资产",
+  dim: "ties",
+  q: "家庭与资产情况？",
+  strength: "已婚且名下有房，国内约束力强。",
+  options: [{
+    t: "已婚且名下有房",
+    s: 10
+  }, {
+    t: "已婚无房，或未婚有房",
+    s: 7
+  }, {
+    t: "未婚无房",
+    s: 4,
+    fix: "国内约束偏弱：用稳定在职＋连续社保＋家庭关系多维补强，与直系亲属同住或同行也能增加回国约束。"
+  }]
+}, {
+  tag: "行程准备",
+  dim: "ties",
+  q: "这次去日本的行程准备？",
+  strength: "行程准备充分，出行目的明确可信。",
+  options: [{
+    t: "机票、酒店和每日行程都已规划",
+    s: 10
+  }, {
+    t: "大致有想法",
+    s: 6
+  }, {
+    t: "完全没想好",
+    s: 3,
+    fix: "行程空白会显得出行目的不明确：先定大致日期和城市，订可退改的机票酒店，把每日行程简单列出来再送签。"
+  }]
+}];
+var DIMS = [{
+  key: "finance",
+  name: "财力证明",
+  weight: 0.40,
+  wLabel: "权重 40%",
+  qs: [1, 2, 3, 4, 5]
+}, {
+  key: "work",
+  name: "工作与社保",
+  weight: 0.25,
+  wLabel: "权重 25%",
+  qs: [0, 6, 7]
+}, {
+  key: "travel",
+  name: "出境信用",
+  weight: 0.20,
+  wLabel: "权重 20%",
+  qs: [8, 9]
+}, {
+  key: "ties",
+  name: "约束与材料",
+  weight: 0.15,
+  wLabel: "权重 15%",
+  qs: [10, 11, 12]
+}];
+var TYPE_NAMES = {
+  single: "单次旅游签",
+  three: "三年多次",
+  five: "五年多次",
+  undecided: "还没想好"
+};
+var state = {
+  type: null,
+  idx: 0,
+  answers: []
+};
+var $ = function (id) {
+  return document.getElementById(id);
+};
+var screens = {
+  type: $("screen-type"),
+  quiz: $("screen-quiz"),
+  report: $("screen-report")
+};
+function show(name) {
+  for (var k in screens) screens[k].classList.toggle("active", k === name);
+  window.scrollTo(0, 0);
+}
+$("type-list").addEventListener("click", function (e) {
+  var btn = e.target.closest(".type-btn");
+  if (!btn) return;
+  state.type = btn.getAttribute("data-type");
+  state.idx = 0;
+  state.answers = [];
+  renderQuestion();
+  show("quiz");
+});
+function renderQuestion() {
+  var i = state.idx,
+    item = QUESTIONS[i];
+  $("quiz-count").textContent = i + 1 + " / " + QUESTIONS.length;
+  __tunnel.setStyle($("progress-bar"), "width", i / QUESTIONS.length * 100 + "%");
+  $("q-num").textContent = "第 " + (i + 1) + " 题 · " + item.tag;
+  $("q-title").textContent = item.q;
+  var list = $("opt-list");
+  __tunnel.setInnerHTML(list, "", "innerHTML");
+  item.options.forEach(function (opt, oi) {
+    var b = document.createElement("button");
+    b.className = "opt-btn" + (state.answers[i] === oi ? " picked" : "");
+    var dot = document.createElement("span");
+    dot.className = "dot";
+    var label = document.createElement("span");
+    label.textContent = opt.t;
+    b.appendChild(dot);
+    b.appendChild(label);
+    b.addEventListener("click", function () {
+      state.answers[i] = oi;
+      var all = list.querySelectorAll(".opt-btn");
+      for (var n = 0; n < all.length; n++) all[n].classList.remove("picked");
+      b.classList.add("picked");
+      setTimeout(function () {
+        if (state.idx < QUESTIONS.length - 1) {
+          state.idx++;
+          renderQuestion();
+        } else {
+          renderReport();
+          show("report");
+        }
+      }, 180);
+    });
+    list.appendChild(b);
+  });
+}
+$("btn-back").addEventListener("click", function () {
+  if (state.idx > 0) {
+    state.idx--;
+    renderQuestion();
+  } else {
+    show("type");
+  }
+});
+function qScore(i) {
+  return QUESTIONS[i].options[state.answers[i]].s;
+}
+function dimRaw(dim) {
+  var sum = 0;
+  dim.qs.forEach(function (qi) {
+    sum += qScore(qi);
+  });
+  return sum / dim.qs.length * 10;
+}
+function tierOf(total) {
+  if (total >= 85) return {
+    label: "把握很大",
+    cls: "tier-good",
+    color: "var(--good)"
+  };
+  if (total >= 70) return {
+    label: "比较稳",
+    cls: "tier-good",
+    color: "var(--good)"
+  };
+  if (total >= 55) return {
+    label: "有短板，补完再送",
+    cls: "tier-warn",
+    color: "var(--warn)"
+  };
+  if (total >= 40) return {
+    label: "风险偏高",
+    cls: "tier-bad",
+    color: "var(--warn)"
+  };
+  return {
+    label: "先别送签",
+    cls: "tier-bad",
+    color: "var(--bad)"
+  };
+}
+function buildVerdict(total, fin, q3s) {
+  var t = state.type;
+  if (t === "single") {
+    if (total >= 55 && fin >= 50) {
+      return {
+        tone: "ok",
+        title: "单次可以送",
+        body: "综合分和财力都过了单次的常见门槛（年收入 10 万左右或等额存款证明）。按送签社的清单把在职、流水、行程备齐，就可以送了。"
+      };
+    }
+    var miss = [];
+    if (fin < 50) miss.push("财力维度只有 " + Math.round(fin) + " 分，还没到单次常见的收入／存款口径");
+    if (total < 55) miss.push("综合分 " + total + " 分，短板偏多");
+    return {
+      tone: "no",
+      title: "单次还差一点",
+      body: miss.join("；") + "。先按下面清单把短板补上再送，硬送被拒会留下记录，反而更麻烦。"
+    };
+  }
+  if (t === "three") {
+    if (fin >= 75 && q3s >= 7) {
+      return {
+        tone: "ok",
+        title: "三年多次有戏",
+        body: "财力达到了三年多次的常见口径（年收入 20 万左右），而且能提供个税完税证明——这是三年多次最核心的一项。可以按三年多次准备材料。"
+      };
+    }
+    if (fin >= 75) {
+      return {
+        tone: "mid",
+        title: "卡在税单，先按单次送",
+        body: "你的财力够三年多次的线，但完税证明这一项弱，而三年多次基本要看近 12 个月的个税完税证明。建议先按单次送，攒满一年税单后再冲三年。"
+      };
+    }
+    return {
+      tone: "mid",
+      title: "先冲单次更稳",
+      body: "财力维度 " + Math.round(fin) + " 分，还没到三年多次的常见口径（年收入 20 万左右＋完税证明）。先拿单次去一次日本、按时回来，再升级多次会顺很多。"
+    };
+  }
+  if (t === "five") {
+    if (fin >= 90 && q3s === 10) {
+      return {
+        tone: "ok",
+        title: "五年多次可以冲",
+        body: "财力达到了五年多次的常见口径（年收入 50 万左右），且完税证明纳税额较高。材料备齐、保持一致，就可以按五年多次送签。"
+      };
+    }
+    var gap = [];
+    if (fin < 90) gap.push("财力维度 " + Math.round(fin) + " 分（五年的线约在 90 分）");
+    if (q3s !== 10) gap.push("完税证明纳税额还没到「较高」这一档");
+    return {
+      tone: "mid",
+      title: "建议先拿三年多次",
+      body: "五年门槛主要卡财力和税单：你目前差在" + gap.join("、") + "。先拿三年多次用起来，等收入和纳税额涨上去再升五年。"
+    };
+  }
+  if (total >= 80 && fin >= 90) {
+    return {
+      tone: "ok",
+      title: "推荐：直接冲五年多次",
+      body: "你的综合分和财力都到了五年多次的口径（年收入 50 万左右、完税证明纳税额较高），没必要从低档位慢慢升。"
+    };
+  }
+  if (total >= 65 && fin >= 75) {
+    return {
+      tone: "ok",
+      title: "推荐：三年多次",
+      body: "你的财力达到了三年多次的常见口径（年收入 20 万左右＋完税证明），性价比最高；五年还差一截，先拿三年用着。"
+    };
+  }
+  return {
+    tone: "mid",
+    title: "推荐：先从单次起步",
+    body: "以你现在的材料，先办单次最稳：门槛是年收入 10 万左右或等额存款证明。去一次日本按时回国，本身就是之后冲多次签最好的信用背书。"
+  };
+}
+function renderReport() {
+  var dimVals = {};
+  DIMS.forEach(function (d) {
+    dimVals[d.key] = dimRaw(d);
+  });
+  var total = Math.round(dimVals.finance * 0.40 + dimVals.work * 0.25 + dimVals.travel * 0.20 + dimVals.ties * 0.15);
+  var tier = tierOf(total);
+  var q3s = qScore(2);
+  var q10s = qScore(9);
+  $("tier-chip").textContent = tier.label;
+  $("tier-chip").className = "tier-chip " + tier.cls;
+  $("gauge-sub").textContent = "目标类型：" + TYPE_NAMES[state.type] + " · 按常见送签审核口径估算";
+  var arc = $("gauge-arc");
+  __tunnel.setStyle(arc, "stroke", tier.color);
+  var ARC_LEN = 270.2;
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var numEl = $("score-num");
+  if (reduced) {
+    __tunnel.setStyle(arc, "strokeDashoffset", ARC_LEN * (1 - total / 100));
+    numEl.textContent = total;
+  } else {
+    var start = null;
+    var dur = 900;
+    function step(ts) {
+      if (!start) start = ts;
+      var p = Math.min((ts - start) / dur, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      var cur = Math.round(total * eased);
+      numEl.textContent = cur;
+      __tunnel.setStyle(arc, "strokeDashoffset", ARC_LEN * (1 - total * eased / 100));
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  var v = buildVerdict(total, dimVals.finance, q3s);
+  var card = $("verdict-card");
+  card.className = "verdict " + v.tone;
+  $("verdict-label").textContent = "专项判定 · " + TYPE_NAMES[state.type];
+  $("verdict-title").textContent = v.title;
+  $("verdict-body").textContent = v.body;
+  var alertEl = $("alert-red");
+  if (q10s === 0) {
+    __tunnel.setStyle(alertEl, "display", "block");
+    __tunnel.setInnerHTML(alertEl, "<b>红色提醒：</b>你有逾期滞留或日本拒签史，这类不良记录下，任何类型的日本签出签都很难。建议先如实说明情况、间隔一段时间，并积累其他国家的良好出境记录，再考虑送签。", "innerHTML");
+  } else {
+    __tunnel.setStyle(alertEl, "display", "none");
+  }
+  var dimList = $("dim-list");
+  __tunnel.setInnerHTML(dimList, "", "innerHTML");
+  DIMS.forEach(function (d) {
+    var val = Math.round(dimVals[d.key]);
+    var row = document.createElement("div");
+    row.className = "dim-row";
+    var barCls = val >= 70 ? "high" : val >= 50 ? "mid" : "low";
+    __tunnel.setInnerHTML(row, '<div class="dim-head"><span class="d-name"></span><span class="d-w"></span><span class="d-score"></span></div>' + '<div class="dim-bar"><i class="' + barCls + '"></i></div>', "innerHTML");
+    row.querySelector(".d-name").textContent = d.name;
+    row.querySelector(".d-w").textContent = d.wLabel;
+    row.querySelector(".d-score").textContent = val + " 分";
+    dimList.appendChild(row);
+    var bar = row.querySelector(".dim-bar i");
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        __tunnel.setStyle(bar, "width", val + "%");
+      });
+    });
+  });
+  var sList = $("strength-list");
+  __tunnel.setInnerHTML(sList, "", "innerHTML");
+  var sCount = 0;
+  QUESTIONS.forEach(function (item, i) {
+    if (qScore(i) >= 8) {
+      sCount++;
+      var li = document.createElement("li");
+      __tunnel.setInnerHTML(li, '<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">' + '<circle cx="12" cy="12" r="10" fill="var(--good-soft)"/>' + '<path d="M8 12.5l2.6 2.6L16 9.5" stroke="var(--good)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' + "<span></span>", "innerHTML");
+      li.querySelector("span:last-child").textContent = item.strength;
+      sList.appendChild(li);
+    }
+  });
+  __tunnel.setStyle($("strength-empty"), "display", sCount ? "none" : "block");
+  var wList = $("weak-list");
+  __tunnel.setInnerHTML(wList, "", "innerHTML");
+  var wCount = 0;
+  QUESTIONS.forEach(function (item, i) {
+    var opt = item.options[state.answers[i]];
+    if (opt.s <= 5 && opt.fix) {
+      wCount++;
+      var li = document.createElement("li");
+      var tag = document.createElement("div");
+      tag.className = "w-tag";
+      tag.textContent = "第 " + (i + 1) + " 题 · " + item.tag + "（选了「" + opt.t + "」）";
+      var fix = document.createElement("p");
+      fix.className = "w-fix";
+      fix.textContent = opt.fix;
+      li.appendChild(tag);
+      li.appendChild(fix);
+      wList.appendChild(li);
+    }
+  });
+  __tunnel.setStyle($("weak-empty"), "display", wCount ? "none" : "block");
+}
+$("btn-restart").addEventListener("click", function () {
+  state.type = null;
+  state.idx = 0;
+  state.answers = [];
+  show("type");
+});</script>
+</body>
+</html>
